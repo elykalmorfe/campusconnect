@@ -4,7 +4,6 @@ import "announcements_screen.dart";
 import "events_screen.dart";
 import "schedule_screen.dart";
 import "notifications_screen.dart";
-import "profile_screen.dart";
 import "../features/students/presentation/screens/student_list_screen.dart";
 
 class HomeScreen extends StatefulWidget {
@@ -15,7 +14,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _screenCount = 6;
+  static const _screenCount = 5;
 
   int _currentIndex = 0;
   int _unreadCount = 0;
@@ -42,8 +41,6 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case 4:
         return const StudentListScreen();
-      case 5:
-        return const ProfileScreen();
       default:
         throw RangeError.index(index, _screens);
     }
@@ -89,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const NavigationDestination(
             icon: Icon(Icons.campaign_outlined),
             selectedIcon: Icon(Icons.campaign),
-            label: "Announce",
+            label: "Announcements",
           ),
           const NavigationDestination(
             icon: Icon(Icons.event_outlined),
@@ -112,17 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
               label: Text("$_unreadCount"),
               child: const Icon(Icons.notifications),
             ),
-            label: "Alerts",
+            label: "Notifications",
           ),
           const NavigationDestination(
             icon: Icon(Icons.people_outline),
             selectedIcon: Icon(Icons.people),
             label: "Students",
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
           ),
         ],
       ),

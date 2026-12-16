@@ -7,6 +7,7 @@ import '../providers/student_provider.dart';
 import '../../domain/entities/student.dart';
 import '../../../../shared/widgets/loading_shimmer.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../widgets/profile_action_button.dart';
 
 class StudentListScreen extends ConsumerStatefulWidget {
   const StudentListScreen({super.key});
@@ -101,13 +102,7 @@ class _StudentListScreenState
     return Scaffold(
       appBar: AppBar(
         title: const Text('Students'),
-        actions: [
-          IconButton(
-            tooltip: 'Profile',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: () => context.push('/profile'),
-          ),
-        ],
+        actions: const [ProfileActionButton()],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(

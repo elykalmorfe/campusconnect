@@ -3,6 +3,7 @@ import "package:dio/dio.dart";
 import "../services/api_service.dart";
 import "../models/event.dart";
 import "../widgets/event_card.dart";
+import "../widgets/profile_action_button.dart";
 
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
@@ -88,13 +89,21 @@ class _EventsScreenState extends State<EventsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text("Events"),
+          actions: const [ProfileActionButton()],
+        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_error != null) {
       return Scaffold(
+        appBar: AppBar(
+          title: const Text("Events"),
+          actions: const [ProfileActionButton()],
+        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -118,7 +127,10 @@ class _EventsScreenState extends State<EventsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Events")),
+      appBar: AppBar(
+        title: const Text("Events"),
+        actions: const [ProfileActionButton()],
+      ),
       body: RefreshIndicator(
         onRefresh: _loadEvents,
         child: _events.isEmpty

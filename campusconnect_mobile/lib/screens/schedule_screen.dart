@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:dio/dio.dart";
 import "../services/api_service.dart";
 import "../models/schedule.dart";
+import "../widgets/profile_action_button.dart";
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -85,13 +86,21 @@ class _ScheduleScreenState extends State<ScheduleScreen>
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text("Schedule"),
+          actions: const [ProfileActionButton()],
+        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_error != null) {
       return Scaffold(
+        appBar: AppBar(
+          title: const Text("Schedule"),
+          actions: const [ProfileActionButton()],
+        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -115,8 +124,12 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     }
 
     if (_schedule == null) {
-      return const Scaffold(
-        body: Center(child: Text("No schedule data.")),
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text("Schedule"),
+          actions: const [ProfileActionButton()],
+        ),
+        body: const Center(child: Text("No schedule data.")),
       );
     }
 
@@ -126,6 +139,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text("Schedule — ${_schedule!.student["name"]}"),
+        actions: const [ProfileActionButton()],
         bottom: days.isNotEmpty && _tabController != null
             ? TabBar(
                 controller: _tabController,

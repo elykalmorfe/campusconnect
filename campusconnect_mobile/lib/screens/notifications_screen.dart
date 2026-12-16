@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:dio/dio.dart";
 import "../services/api_service.dart";
 import "../models/notification.dart";
+import "../widgets/profile_action_button.dart";
 
 class NotificationsScreen extends StatefulWidget {
   final VoidCallback? onNotificationRead; // callback to update HomeScreen badge
@@ -118,13 +119,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text("Notifications"),
+          actions: const [ProfileActionButton()],
+        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_error != null) {
       return Scaffold(
+        appBar: AppBar(
+          title: const Text("Notifications"),
+          actions: const [ProfileActionButton()],
+        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -150,6 +159,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Notifications ($_unreadCount unread)"),
+        actions: const [ProfileActionButton()],
       ),
       body: RefreshIndicator(
         onRefresh: _loadNotifications,

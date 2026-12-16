@@ -3,6 +3,7 @@ import "package:dio/dio.dart";
 import "../services/api_service.dart";
 import "../models/announcement.dart";
 import "../widgets/announcement_card.dart";
+import "../widgets/profile_action_button.dart";
 
 class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({super.key});
@@ -63,13 +64,21 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text("Announcements"),
+          actions: const [ProfileActionButton()],
+        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_error != null) {
       return Scaffold(
+        appBar: AppBar(
+          title: const Text("Announcements"),
+          actions: const [ProfileActionButton()],
+        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -95,6 +104,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Announcements"),
+        actions: const [ProfileActionButton()],
       ),
       body: RefreshIndicator(
         onRefresh: _loadAnnouncements,

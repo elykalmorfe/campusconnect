@@ -176,7 +176,8 @@ void main() {
       expect(find.text('Student ID (optional)'), findsOneWidget);
     });
 
-    testWidgets('Client validation checks required fields and matching password',
+    testWidgets(
+        'Client validation checks required fields and matching password',
         (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -208,7 +209,7 @@ void main() {
   });
 
   group('Module 14 — ProfileScreen Widget Tests', () {
-    testWidgets('ProfileScreen displays cached user data and handles edit/cancel',
+    testWidgets('ProfileScreen automatically saves edits to the API',
         (tester) async {
       final sampleUser = {
         'id': 1,
@@ -221,11 +222,45 @@ void main() {
         'user_data': jsonEncode(sampleUser),
         'auth_token': 'test_token',
       });
+      final savedProfiles = <Map<String, dynamic>>[];
+      final interceptor = InterceptorsWrapper(
+        onRequest: (options, handler) {
+          if (options.uri.path.endsWith('/auth/me')) {
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {'data': sampleUser},
+                statusCode: 200,
+              ),
+            );
+            return;
+          }
+          if (options.uri.path.endsWith('/auth/profile')) {
+            final payload = Map<String, dynamic>.from(
+                options.data as Map<dynamic, dynamic>);
+            savedProfiles.add(payload);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {
+                  'data': {
+                    ...sampleUser,
+                    ...payload,
+                  },
+                },
+                statusCode: 200,
+              ),
+            );
+            return;
+          }
+          handler.next(options);
+        },
+      );
+      AuthService().dio.interceptors.add(interceptor);
+      addTearDown(() => AuthService().dio.interceptors.remove(interceptor));
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: ProfileScreen(),
-        ),
+        const MaterialApp(home: ProfileScreen()),
       );
       await tester.pumpAndSettle();
 
@@ -235,19 +270,22 @@ void main() {
       expect(find.text('alex@university.edu'), findsOneWidget);
       expect(find.text('student'), findsOneWidget);
       expect(find.text('Sign Out'), findsOneWidget);
+      expect(find.text('Changes save automatically.'), findsOneWidget);
 
-      // Tap edit
-      await tester.tap(find.byIcon(Icons.edit));
+      await tester.enterText(find.byType(TextFormField).at(0), 'Alex Updated');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 800));
       await tester.pumpAndSettle();
 
-      expect(find.text('Save'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
+      expect(savedProfiles, hasLength(1));
+      expect(savedProfiles.single['name'], 'Alex Updated');
+      expect(savedProfiles.single['student_id'], '2025-001');
+      expect(find.text('Saved to database'), findsOneWidget);
 
-      // Tap cancel
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.edit), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      final cachedUser =
+          jsonDecode(prefs.getString('user_data')!) as Map<String, dynamic>;
+      expect(cachedUser['name'], 'Alex Updated');
     });
 
     testWidgets('ProfileScreen logout button displays confirmation dialog',
@@ -356,6 +394,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No announcements available.'), findsOneWidget);
+      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      expect(find.text('Announce'), findsNothing);
+      expect(find.text('Alerts'), findsNothing);
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Profile'), findsNothing);
+      expect(find.byTooltip('Profile'), findsOneWidget);
       expect(
         requestedPaths.where((path) => path.endsWith('/announcements')),
         hasLength(1),
