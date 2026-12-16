@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,8 @@ import 'package:campusconnect_mobile/screens/register_screen.dart';
 import 'package:campusconnect_mobile/screens/profile_screen.dart';
 import 'package:campusconnect_mobile/services/auth_service.dart';
 import 'package:campusconnect_mobile/app/router.dart';
+import 'package:campusconnect_mobile/screens/home_screen.dart';
+import 'package:campusconnect_mobile/services/api_service.dart';
 
 void main() {
   setUp(() {
@@ -311,6 +314,72 @@ void main() {
       await tester.tap(find.text('Log In'));
       await tester.pumpAndSettle();
       expect(find.text('Sign in to your account'), findsOneWidget);
+    });
+  });
+
+  group('HomeScreen tab loading', () {
+    testWidgets('loads tab data only when each tab is selected',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'auth_token': 'test-token'});
+      final requestedPaths = <String>[];
+      final interceptor = InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final path = options.uri.path;
+          requestedPaths.add(path);
+          final data = path.endsWith('/announcements')
+              ? {'data': <dynamic>[]}
+              : path.endsWith('/notifications')
+                  ? {
+                      'data': {
+                        'unread_count': 0,
+                        'notifications': <dynamic>[],
+                      },
+                    }
+                  : path.endsWith('/events')
+                      ? {'data': <dynamic>[]}
+                      : <String, dynamic>{};
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: data,
+              statusCode: 200,
+            ),
+          );
+        },
+      );
+      ApiService().dio.interceptors.add(interceptor);
+      addTearDown(() => ApiService().dio.interceptors.remove(interceptor));
+
+      await tester.pumpWidget(
+        const MaterialApp(home: HomeScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No announcements available.'), findsOneWidget);
+      expect(
+        requestedPaths.where((path) => path.endsWith('/announcements')),
+        hasLength(1),
+      );
+      expect(
+        requestedPaths.where((path) => path.endsWith('/events')),
+        isEmpty,
+      );
+      expect(
+        requestedPaths.where((path) => path.endsWith('/schedules')),
+        isEmpty,
+      );
+
+      await tester.tap(find.text('Events'));
+      await tester.pumpAndSettle();
+
+      expect(
+        requestedPaths.where((path) => path.endsWith('/events')),
+        hasLength(1),
+      );
+      expect(
+        requestedPaths.where((path) => path.endsWith('/schedules')),
+        isEmpty,
+      );
     });
   });
 

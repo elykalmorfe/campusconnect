@@ -15,13 +15,38 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _screenCount = 6;
+
   int _currentIndex = 0;
   int _unreadCount = 0;
+  final List<Widget?> _screens = List<Widget?>.filled(_screenCount, null);
 
   @override
   void initState() {
     super.initState();
+    _screens[0] = const AnnouncementsScreen();
     _loadUnreadCount();
+  }
+
+  Widget _buildScreen(int index) {
+    switch (index) {
+      case 0:
+        return const AnnouncementsScreen();
+      case 1:
+        return const EventsScreen();
+      case 2:
+        return const ScheduleScreen();
+      case 3:
+        return NotificationsScreen(
+          onNotificationRead: _onNotificationReadCallback,
+        );
+      case 4:
+        return const StudentListScreen();
+      case 5:
+        return const ProfileScreen();
+      default:
+        throw RangeError.index(index, _screens);
+    }
   }
 
   Future<void> _loadUnreadCount() async {
@@ -44,23 +69,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      const AnnouncementsScreen(),
-      const EventsScreen(),
-      const ScheduleScreen(),
-      NotificationsScreen(onNotificationRead: _onNotificationReadCallback),
-      const StudentListScreen(),
-      const ProfileScreen(),
-    ];
-
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: screens,
+        children: [
+          for (final screen in _screens) screen ?? const SizedBox.shrink(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
+          _screens[index] ??= _buildScreen(index);
           setState(() => _currentIndex = index);
           if (index == 3) {
             _loadUnreadCount();
