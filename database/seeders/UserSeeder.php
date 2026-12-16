@@ -10,7 +10,9 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::firstOrCreate(
+        $resetSeedPasswords = env('RESET_SEED_PASSWORDS', false);
+
+        $admin = User::firstOrCreate(
             ['email' => 'admin@university.edu'],
             [
                 'name' => 'System Administrator',
@@ -19,6 +21,12 @@ class UserSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        if ($resetSeedPasswords) {
+            $admin->update([
+                'password' => Hash::make('admin@2025'),
+                'email_verified_at' => now(),
+            ]);
+        }
 
         $faculty = [
             ['Prof. Maria Santos', 'msantos@university.edu'],
@@ -28,7 +36,7 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($faculty as [$name, $email]) {
-            User::firstOrCreate(
+            $facultyUser = User::firstOrCreate(
                 ['email' => $email],
                 [
                     'name' => $name,
@@ -37,6 +45,12 @@ class UserSeeder extends Seeder
                     'email_verified_at' => now(),
                 ]
             );
+            if ($resetSeedPasswords) {
+                $facultyUser->update([
+                    'password' => Hash::make('faculty@2025'),
+                    'email_verified_at' => now(),
+                ]);
+            }
         }
 
         $students = [
@@ -48,7 +62,7 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($students as [$name, $email, $sid]) {
-            User::firstOrCreate(
+            $student = User::firstOrCreate(
                 ['email' => $email],
                 [
                     'name' => $name,
@@ -58,6 +72,12 @@ class UserSeeder extends Seeder
                     'email_verified_at' => now(),
                 ]
             );
+            if ($resetSeedPasswords) {
+                $student->update([
+                    'password' => Hash::make('password123'),
+                    'email_verified_at' => now(),
+                ]);
+            }
         }
 
         $this->command?->info('✅ Users seeded (1 admin, 4 faculty, 5 students).');
