@@ -286,6 +286,16 @@ void main() {
       final cachedUser =
           jsonDecode(prefs.getString('user_data')!) as Map<String, dynamic>;
       expect(cachedUser['name'], 'Alex Updated');
+
+      await tester.enterText(find.byType(TextFormField).at(2), '2025-002');
+      await tester.pump();
+      await tester.ensureVisible(find.text('Update Profile'));
+      await tester.tap(find.text('Update Profile'));
+      await tester.pumpAndSettle();
+
+      expect(savedProfiles, hasLength(2));
+      expect(savedProfiles.last['student_id'], '2025-002');
+      expect(find.text('Saved to database'), findsOneWidget);
     });
 
     testWidgets('ProfileScreen logout button displays confirmation dialog',

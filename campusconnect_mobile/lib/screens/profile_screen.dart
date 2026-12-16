@@ -138,6 +138,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  void _saveProfileNow() {
+    _saveDebounce?.cancel();
+    _saveDebounce = null;
+    unawaited(_saveProfile());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -232,7 +238,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _isSaving ? null : _saveProfileNow,
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('Update Profile'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   // Logout button
                   SizedBox(
                     width: double.infinity,
