@@ -17,7 +17,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _studentIdController = TextEditingController();
   bool _isApplyingUser = false;
   int _editRevision = 0;
-  String _saveStatus = 'Changes are saved when you select Update Profile.';
+  String _saveStatus = '';
 
   @override
   void initState() {
@@ -173,24 +173,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: const TextStyle(color: Colors.red),
                       ),
                     ),
-                  Row(
-                    children: [
-                      if (_isSaving)
-                        const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      if (_isSaving) const SizedBox(width: 8),
-                      Expanded(child: Text(_saveStatus)),
-                      if (_error != null)
-                        TextButton(
-                          onPressed: _isSaving ? null : _saveProfile,
-                          child: const Text('Retry'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+                  if (_saveStatus.isNotEmpty ||
+                      _isSaving ||
+                      _error != null) ...[
+                    Row(
+                      children: [
+                        if (_isSaving)
+                          const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        if (_isSaving) const SizedBox(width: 8),
+                        Expanded(child: Text(_saveStatus)),
+                        if (_error != null)
+                          TextButton(
+                            onPressed: _isSaving ? null : _saveProfile,
+                            child: const Text('Retry'),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   // Fields
                   TextFormField(
                     controller: _nameController,

@@ -270,10 +270,8 @@ void main() {
       expect(find.text('alex@university.edu'), findsOneWidget);
       expect(find.text('student'), findsOneWidget);
       expect(find.text('Sign Out'), findsOneWidget);
-      expect(
-        find.text('Changes are saved when you select Update Profile.'),
-        findsOneWidget,
-      );
+      expect(find.text('Changes are saved when you select Update Profile.'),
+          findsNothing);
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Alex Updated');
       await tester.pump();
