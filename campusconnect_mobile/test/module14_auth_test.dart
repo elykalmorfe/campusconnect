@@ -209,7 +209,7 @@ void main() {
   });
 
   group('Module 14 — ProfileScreen Widget Tests', () {
-    testWidgets('ProfileScreen automatically saves edits to the API',
+    testWidgets('ProfileScreen saves edits only when Update Profile is tapped',
         (tester) async {
       final sampleUser = {
         'id': 1,
@@ -270,17 +270,27 @@ void main() {
       expect(find.text('alex@university.edu'), findsOneWidget);
       expect(find.text('student'), findsOneWidget);
       expect(find.text('Sign Out'), findsOneWidget);
-      expect(find.text('Changes save automatically.'), findsOneWidget);
+      expect(
+        find.text('Changes are saved when you select Update Profile.'),
+        findsOneWidget,
+      );
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Alex Updated');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pumpAndSettle();
 
+      expect(savedProfiles, isEmpty);
+      expect(find.text('Unsaved changes'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Update Profile'));
+      await tester.tap(find.text('Update Profile'));
+      await tester.pumpAndSettle();
+
       expect(savedProfiles, hasLength(1));
       expect(savedProfiles.single['name'], 'Alex Updated');
       expect(savedProfiles.single['student_id'], '2025-001');
-      expect(find.text('Saved to database'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
 
       final prefs = await SharedPreferences.getInstance();
       final cachedUser =
@@ -289,13 +299,16 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(2), '2025-002');
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(savedProfiles, hasLength(1));
+
       await tester.ensureVisible(find.text('Update Profile'));
       await tester.tap(find.text('Update Profile'));
       await tester.pumpAndSettle();
 
       expect(savedProfiles, hasLength(2));
       expect(savedProfiles.last['student_id'], '2025-002');
-      expect(find.text('Saved to database'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
     });
 
     testWidgets('ProfileScreen logout button displays confirmation dialog',

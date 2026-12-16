@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
@@ -17,11 +15,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _error;
   final _nameController = TextEditingController();
   final _studentIdController = TextEditingController();
-  Timer? _saveDebounce;
   bool _isApplyingUser = false;
-  bool _saveAgain = false;
   int _editRevision = 0;
-  String _saveStatus = 'Changes save automatically.';
+  String _saveStatus = 'Changes are saved when you select Update Profile.';
 
   @override
   void initState() {
@@ -33,7 +29,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void dispose() {
-    _saveDebounce?.cancel();
     _nameController.removeListener(_onProfileChanged);
     _studentIdController.removeListener(_onProfileChanged);
     _nameController.dispose();
@@ -68,21 +63,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _onProfileChanged() {
     if (_isApplyingUser || _user == null) return;
     _editRevision++;
-    _saveDebounce?.cancel();
     setState(() {
       _error = null;
       _saveStatus = 'Unsaved changes';
     });
-    _saveDebounce = Timer(const Duration(milliseconds: 700), _saveProfile);
   }
 
   Future<void> _saveProfile() async {
-    _saveDebounce = null;
     if (_user == null) return;
-    if (_isSaving) {
-      _saveAgain = true;
-      return;
-    }
+    if (_isSaving) return;
 
     final revision = _editRevision;
     final name = _nameController.text.trim();
@@ -90,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final currentName = _user!['name'] as String? ?? '';
     final currentStudentId = _user!['student_id'] as String? ?? '';
     if (name == currentName && studentId == currentStudentId) {
-      setState(() => _saveStatus = 'Saved to database');
+      setState(() => _saveStatus = 'Saved');
       return;
     }
 
@@ -108,9 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) {
         setState(() {
           _user = updated;
-          _saveStatus = revision == _editRevision
-              ? 'Saved to database'
-              : 'Unsaved changes';
+          _saveStatus = revision == _editRevision ? 'Saved' : 'Unsaved changes';
         });
       }
     } on DioException catch (e) {
@@ -130,18 +117,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } finally {
       if (mounted) {
-        final saveAgain = _saveAgain;
-        _saveAgain = false;
         setState(() => _isSaving = false);
-        if (saveAgain) unawaited(_saveProfile());
       }
     }
   }
 
   void _saveProfileNow() {
-    _saveDebounce?.cancel();
-    _saveDebounce = null;
-    unawaited(_saveProfile());
+    _saveProfile();
   }
 
   @override
