@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
 import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -56,7 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (mounted) {
-        Navigator.pushNamedAndRemoveUntil(context, '/home', (r) => false);
+        context.go('/students');
       }
     } on DioException catch (e) {
       if (mounted) {
@@ -223,7 +224,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   const Text('Already have an account? '),
                   TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.go('/login'),
                     child: const Text('Log In'),
                   ),
                 ],

@@ -6,6 +6,7 @@ import '../../services/auth_service.dart';
 import 'navigation.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/register_screen.dart';
 import '../features/students/presentation/screens/student_list_screen.dart';
 import '../features/students/presentation/screens/student_form_screen.dart';
 import '../features/students/presentation/screens/student_detail_screen.dart';
@@ -17,13 +18,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/students',
     redirect: (context, state) async {
       final isLoggedIn = await AuthService().isLoggedIn();
-      final isLoginRoute = state.matchedLocation == '/login';
+      final isAuthRoute = state.matchedLocation == '/login' ||
+          state.matchedLocation == '/register';
 
-      if (!isLoggedIn && !isLoginRoute) {
+      if (!isLoggedIn && !isAuthRoute) {
         return '/login';
       }
 
-      if (isLoggedIn && isLoginRoute) {
+      if (isLoggedIn && isAuthRoute) {
         return '/students';
       }
 
@@ -34,6 +36,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
+      ),
+
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
       ),
 
       GoRoute(

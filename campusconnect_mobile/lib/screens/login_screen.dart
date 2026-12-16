@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   const Text('No account yet? '),
                   TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/register'),
+                    onPressed: () => context.push('/register'),
                     child: const Text('Register'),
                   ),
                 ],

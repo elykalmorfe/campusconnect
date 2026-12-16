@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:campusconnect_mobile/main.dart';
@@ -8,6 +9,7 @@ import 'package:campusconnect_mobile/screens/login_screen.dart';
 import 'package:campusconnect_mobile/screens/register_screen.dart';
 import 'package:campusconnect_mobile/screens/profile_screen.dart';
 import 'package:campusconnect_mobile/services/auth_service.dart';
+import 'package:campusconnect_mobile/app/router.dart';
 
 void main() {
   setUp(() {
@@ -281,6 +283,34 @@ void main() {
 
       // Dialog closed
       expect(find.text('Are you sure you want to sign out?'), findsNothing);
+    });
+  });
+
+  group('GoRouter auth navigation', () {
+    testWidgets('login and register links navigate through the router',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final router = container.read(routerProvider);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in to your account'), findsOneWidget);
+
+      await tester.tap(find.text('Register'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Account'), findsWidgets);
+
+      await tester.tap(find.text('Log In'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sign in to your account'), findsOneWidget);
     });
   });
 
