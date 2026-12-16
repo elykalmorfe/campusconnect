@@ -1,6 +1,7 @@
 
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../app/navigation.dart';
 import '../constants/api_constants.dart';
 import '../errors/app_exception.dart';
 
@@ -41,7 +42,15 @@ class DioClient {
           return handler.next(options);
         },
 
-        onError: (DioException e, handler) {
+        onError: (DioException e, handler) async {
+          if (e.response?.statusCode == 401 &&
+              e.requestOptions.headers['Authorization'] != null) {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.remove('auth_token');
+            await prefs.remove('user_data');
+            redirectToLogin();
+          }
+
           final appError = _mapError(e);
 
           return handler.next(

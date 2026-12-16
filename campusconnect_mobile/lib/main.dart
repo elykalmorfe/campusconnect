@@ -11,9 +11,6 @@ export 'app/app.dart' show CampusConnectApp;
 
 
 
-final GlobalKey<NavigatorState> navigatorKey =
-    GlobalKey<NavigatorState>();
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ApiConstants.load();

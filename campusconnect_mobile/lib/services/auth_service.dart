@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../app/navigation.dart';
 import '../config.dart';
-import '../main.dart' show navigatorKey;
 
 class _AuthInterceptor extends Interceptor {
   @override
@@ -29,10 +29,7 @@ class _AuthInterceptor extends Interceptor {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('auth_token');
       await prefs.remove('user_data');
-      navigatorKey.currentState?.pushNamedAndRemoveUntil(
-        '/login',
-        (route) => false,
-      );
+      redirectToLogin();
     }
     handler.next(err);
   }

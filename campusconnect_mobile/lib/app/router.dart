@@ -2,8 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../main.dart';
 import '../../services/auth_service.dart';
+import 'navigation.dart';
 import '../screens/login_screen.dart';
 import '../features/students/presentation/screens/student_list_screen.dart';
 import '../features/students/presentation/screens/student_form_screen.dart';

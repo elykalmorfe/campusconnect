@@ -4,8 +4,7 @@ import "../config.dart";
 import "../models/announcement.dart";
 import "../models/event.dart";
 import "../models/schedule.dart";
-// navigatorKey is defined in main.dart
-import "../main.dart" show navigatorKey;
+import "../app/navigation.dart";
 
 class _AuthInterceptor extends Interceptor {
   // ── onRequest: runs BEFORE every request ──────────────────────────
@@ -35,10 +34,7 @@ class _AuthInterceptor extends Interceptor {
       await prefs.remove("auth_token");
       await prefs.remove("user_data");
       // Navigate to login — requires a global navigator key
-      navigatorKey.currentState?.pushNamedAndRemoveUntil(
-        "/login",
-        (route) => false, // clear entire navigation stack
-      );
+      redirectToLogin();
     }
     handler.next(err); // pass error to the calling widget's catch block
   }
