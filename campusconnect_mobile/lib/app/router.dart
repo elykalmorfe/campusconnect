@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../services/auth_service.dart';
 import 'navigation.dart';
+import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/register_screen.dart';
-import '../features/students/presentation/screens/student_list_screen.dart';
 import '../features/students/presentation/screens/student_form_screen.dart';
 import '../features/students/presentation/screens/student_detail_screen.dart';
 import '../features/students/presentation/providers/student_provider.dart';
@@ -51,7 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Student List Screen
       GoRoute(
         path: '/students',
-        builder: (context, state) => const StudentListScreen(),
+        builder: (context, state) => const HomeScreen(),
         routes: [
           // Create Student
           GoRoute(

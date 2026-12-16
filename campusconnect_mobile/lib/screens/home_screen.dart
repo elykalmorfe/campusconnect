@@ -5,6 +5,7 @@ import "events_screen.dart";
 import "schedule_screen.dart";
 import "notifications_screen.dart";
 import "profile_screen.dart";
+import "../features/students/presentation/screens/student_list_screen.dart";
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const EventsScreen(),
       const ScheduleScreen(),
       NotificationsScreen(onNotificationRead: _onNotificationReadCallback),
+      const StudentListScreen(),
       const ProfileScreen(),
     ];
 
@@ -92,6 +94,11 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Icon(Icons.notifications),
             ),
             label: "Alerts",
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.people_outline),
+            selectedIcon: Icon(Icons.people),
+            label: "Students",
           ),
           const NavigationDestination(
             icon: Icon(Icons.person_outline),
