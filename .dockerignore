@@ -5,6 +5,7 @@
 vendor
 node_modules
 campusconnect_mobile
+supabase
 storage/logs
 storage/framework/cache/data
 storage/framework/sessions
