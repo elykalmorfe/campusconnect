@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: campusconnect-web
+    runtime: docker
+    dockerfilePath: campusconnect_mobile/Dockerfile
+    dockerContext: campusconnect_mobile
+    envVars:
+      - key: API_BASE_URL
+        sync: false
