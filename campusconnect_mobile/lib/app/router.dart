@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../main.dart';
+import '../../services/auth_service.dart';
 import '../screens/login_screen.dart';
 import '../features/students/presentation/screens/student_list_screen.dart';
 import '../features/students/presentation/screens/student_form_screen.dart';
@@ -13,6 +14,20 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: navigatorKey,
     initialLocation: '/students',
+    redirect: (context, state) async {
+      final isLoggedIn = await AuthService().isLoggedIn();
+      final isLoginRoute = state.matchedLocation == '/login';
+
+      if (!isLoggedIn && !isLoginRoute) {
+        return '/login';
+      }
+
+      if (isLoggedIn && isLoginRoute) {
+        return '/students';
+      }
+
+      return null;
+    },
     routes: [
       // Login Screen
       GoRoute(
