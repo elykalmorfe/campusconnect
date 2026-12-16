@@ -101,6 +101,13 @@ class _StudentListScreenState
     return Scaffold(
       appBar: AppBar(
         title: const Text('Students'),
+        actions: [
+          IconButton(
+            tooltip: 'Profile',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.push('/profile'),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
